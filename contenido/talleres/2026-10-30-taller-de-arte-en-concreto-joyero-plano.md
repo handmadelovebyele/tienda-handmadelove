@@ -1,6 +1,6 @@
 ---
 title: "Taller de Arte en Concreto: Joyero Plano"
-fecha: 2026-12-12T10:00:00.000-05:00
+fecha: 2027-01-09T10:00:00.000-05:00
 lugar: Almax Center, Samborondón
 precio: 25
 descuento: 15
