@@ -1,6 +1,6 @@
 ---
 title: "Eco-Boutique: Bordado Botánico en Tote Bag de Alto Impacto"
-fecha: 2026-12-05T10:00:00.000-05:00
+fecha: 2027-01-23T10:00:00.000-05:00
 lugar: Almax Center, Samborondón
 precio: 35
 descuento: 15
