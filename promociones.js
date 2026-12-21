@@ -28,11 +28,17 @@ function parsearFrontmatterPromo(texto) {
 function estaEnRangoFechas(inicioRaw, finRaw) {
   const ahora = new Date();
   if (inicioRaw) {
-    const dInicio = new Date(inicioRaw);
+    const strIni = String(inicioRaw).trim();
+    const dInicio = /^\d{4}-\d{2}-\d{2}$/.test(strIni)
+      ? new Date(strIni + 'T00:00:00')
+      : new Date(strIni);
     if (!isNaN(dInicio.getTime()) && ahora < dInicio) return false;
   }
   if (finRaw) {
-    const dFin = new Date(finRaw);
+    const strFin = String(finRaw).trim();
+    const dFin = /^\d{4}-\d{2}-\d{2}$/.test(strFin)
+      ? new Date(strFin + 'T23:59:59')
+      : new Date(strFin);
     if (!isNaN(dFin.getTime()) && ahora > dFin) return false;
   }
   return true;
@@ -47,15 +53,15 @@ function calcularPrecioConDescuento(item) {
     porcentajeAplicable = descIndiv;
   }
 
-  const catItem = (item.categoria || 'talleres').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const catItem = (item.categoria || 'talleres').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
   campanasPromocionales.forEach(camp => {
     if (String(camp.activa) === 'false') return;
     if (!estaEnRangoFechas(camp.fechaInicio, camp.fechaFin)) return;
 
     const descCamp = parseInt(camp.descuento) || 0;
-    const catCamp = (camp.categoria || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    const catCamp = (camp.categoria || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
 
-    if (descCamp > porcentajeAplicable && (catCamp === 'todas' || catItem.includes(catCamp))) {
+    if (descCamp > porcentajeAplicable && (catCamp === 'todas' || catItem.includes(catCamp) || catCamp.includes(catItem))) {
       porcentajeAplicable = descCamp;
     }
   });
@@ -98,9 +104,9 @@ function aplicarCodigoCupon() {
     window.cuponAplicado = null;
     msg.textContent = '❌ Código inválido o inactivo.';
     msg.style.color = '#d9534f';
-  } else if (!estaEnRangoFechas(null, encontrado.fechaFin)) {
+  } else if (!estaEnRangoFechas(encontrado.fechaInicio || null, encontrado.fechaFin)) {
     window.cuponAplicado = null;
-    msg.textContent = '⏰ Este cupón ya expiró.';
+    msg.textContent = '⏰ Este cupón no está vigente o ya expiró.';
     msg.style.color = '#d9534f';
   } else {
     window.cuponAplicado = {
@@ -151,4 +157,8 @@ async function cargarCampanasYCupones() {
   } catch (e) {}
 }
 
-document.addEventListener('DOMContentLoaded', cargarCampanasYCupones);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', cargarCampanasYCupones);
+} else {
+  cargarCampanasYCupones();
+}
