@@ -5,19 +5,59 @@
 let productosCategoriaActual = [];
 let configCategoriaActual = { carpeta: '', nombre: 'Creación', filtro: '' };
 
+function evaluarDescuentoProducto(p) {
+  // Si promociones.js ya está cargado, usamos su motor completo (individual + campañas)
+  if (typeof calcularPrecioConDescuento === 'function') {
+    return calcularPrecioConDescuento(p);
+  }
+
+  // Respaldo directo si promociones.js aún no cargó o no está en la página
+  const precioBase = parseFloat(p.precio) || 0;
+  const desc = parseInt(p.descuento) || 0;
+
+  if (desc > 0 && precioBase > 0) {
+    const ahora = new Date();
+    let vigente = true;
+
+    if (p.fechaInicio) {
+      const inicio = new Date(p.fechaInicio);
+      if (!isNaN(inicio.getTime()) && ahora < inicio) vigente = false;
+    }
+    if (p.fechaFin) {
+      const fin = new Date(p.fechaFin);
+      if (!isNaN(fin.getTime()) && ahora > fin) vigente = false;
+    }
+
+    if (vigente) {
+      const precioFinal = Math.round(precioBase * (1 - desc / 100) * 100) / 100;
+      return {
+        tieneDescuento: true,
+        porcentaje: desc,
+        precioOriginal: precioBase,
+        precioFinal: precioFinal
+      };
+    }
+  }
+
+  return {
+    tieneDescuento: false,
+    porcentaje: 0,
+    precioOriginal: precioBase,
+    precioFinal: precioBase
+  };
+}
+
 function abrirModalProducto(index) {
   const p = productosCategoriaActual[index];
   if (!p) return;
-  const infoPrecio = typeof calcularPrecioConDescuento === 'function'
-    ? calcularPrecioConDescuento(p)
-    : { tieneDescuento: false, precioFinal: parseFloat(p.precio) || 0 };
+  const infoPrecio = evaluarDescuentoProducto(p);
 
   const catLabel = configCategoriaActual.nombre;
   document.getElementById('modal-categoria').textContent = p.subcategoria ? `${catLabel} · ${p.subcategoria}` : (p.categoria || catLabel);
   document.getElementById('modal-titulo').textContent = p.title || '';
 
   if (infoPrecio.tieneDescuento) {
-    document.getElementById('modal-precio').innerHTML = `<span class="precio-tachado">$${infoPrecio.precioOriginal.toFixed(2)}</span> $${infoPrecio.precioFinal.toFixed(2)} <span style="font-size:0.75rem; background:#fdf2f2; padding:2px 8px; border-radius:10px;">-${infoPrecio.porcentaje}% OFF</span>`;
+    document.getElementById('modal-precio').innerHTML = `<span class="precio-tachado" style="text-decoration:line-through; color:#999; font-size:0.95rem; margin-right:6px;">$${infoPrecio.precioOriginal.toFixed(2)}</span> $${infoPrecio.precioFinal.toFixed(2)} <span style="font-size:0.75rem; background:#fdf2f2; color:#c94a4a; padding:2px 8px; border-radius:10px; font-weight:600;">-${infoPrecio.porcentaje}% OFF</span>`;
   } else {
     document.getElementById('modal-precio').textContent = `$${infoPrecio.precioFinal.toFixed(2)}`;
   }
@@ -77,17 +117,17 @@ function render(lista) {
     return;
   }
   grid.innerHTML = lista.map((p, index) => {
-    const infoPrecio = typeof calcularPrecioConDescuento === 'function'
-      ? calcularPrecioConDescuento(p)
-      : { tieneDescuento: false, precioFinal: parseFloat(p.precio) || 0 };
+    const infoPrecio = evaluarDescuentoProducto(p);
     const fotoCard = normalizarRutaImagen(p.imagen);
-    const badgeHTML = infoPrecio.tieneDescuento ? `<span class="badge-descuento">-${infoPrecio.porcentaje}% OFF</span>` : '';
+    const badgeHTML = infoPrecio.tieneDescuento
+      ? `<span class="badge-descuento" style="position:absolute; top:10px; left:10px; background:#c94a4a; color:#fff; font-size:0.75rem; font-weight:600; padding:3px 9px; border-radius:12px; z-index:2;">-${infoPrecio.porcentaje}% OFF</span>`
+      : '';
     const precioHTML = infoPrecio.tieneDescuento
-      ? `<span class="precio-tachado">$${infoPrecio.precioOriginal.toFixed(2)}</span>$${infoPrecio.precioFinal.toFixed(2)}`
+      ? `<span class="precio-tachado" style="text-decoration:line-through; color:#999; font-size:0.82rem; margin-right:5px;">$${infoPrecio.precioOriginal.toFixed(2)}</span>$${infoPrecio.precioFinal.toFixed(2)}`
       : `$${infoPrecio.precioFinal.toFixed(2)}`;
 
     return `
-      <div class="card" onclick="abrirModalProducto(${index})">
+      <div class="card" style="position:relative;" onclick="abrirModalProducto(${index})">
         ${badgeHTML}
         <img src="${fotoCard}" alt="${p.title}" onerror="this.src='logo.jpg'">
         <div class="card-body">
@@ -95,7 +135,7 @@ function render(lista) {
           <p class="card-desc">${p.descripcion || ''}</p>
           <div class="card-footer">
             <span class="card-price">${precioHTML}</span>
-            <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${p.title}', ${infoPrecio.precioFinal}, '${fotoCard}')">+ Agregar</button>
+            <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${p.title.replace(/'/g, "\\'")}', ${infoPrecio.precioFinal}, '${fotoCard}')">+ Agregar</button>
           </div>
         </div>
       </div>
