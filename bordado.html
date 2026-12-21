@@ -1,6 +1,12 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+  <script async src="https://www.googletagmanager.com/gtm.js?id=GTM-T74G5QJ2"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+  </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>Bordado Contemporáneo | Handmade Love by E.L.E</title>
@@ -12,8 +18,8 @@
   <div id="header-global"></div>
 
   <section class="categoria-hero" id="banner-categoria" style="background: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('img/uploads/bordado-crochet-varios.jpg') center/cover no-repeat;">
-    <h1>Bordado Botánico y Contemporáneo</h1>
-    <p>Bastidores decorativos, textiles personalizados y piezas únicas bordadas puntada a puntada a mano.</p>
+    <h1 id="banner-titulo">Bordado Botánico y Contemporáneo</h1>
+    <p id="banner-desc">Bastidores decorativos, textiles personalizados y piezas únicas bordadas puntada a puntada a mano.</p>
   </section>
 
   <div class="subcat-container" id="subcat-container"></div>
@@ -22,7 +28,7 @@
     <div class="grid-productos" id="grid-productos"></div>
   </main>
 
-  <div id="modal-producto" class="product-modal">
+  <div id="modal-producto" class="product-modal" onclick="if(event.target.id === 'modal-producto') cerrarModalProducto()">
     <div class="product-modal-content">
       <span class="close-product-modal" onclick="cerrarModalProducto()">×</span>
       <div class="modal-gallery">
@@ -69,6 +75,7 @@
       </div>
       <div class="carrito-resumen">
         <div><span>Subtotal:</span> <span id="cart-subtotal">$0.00</span></div>
+        <div><span>IVA (15% productos):</span> <span id="cart-iva">$0.00</span></div>
         <div><span>Envío:</span> <span class="envio-nota" id="resumen-envio-texto">Por cotizar según dirección</span></div>
       </div>
       <div class="carrito-total"><span>TOTAL COMPRA:</span><span id="total-precio" style="color: var(--brand-red);">$0.00</span></div>
