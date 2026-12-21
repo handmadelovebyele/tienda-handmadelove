@@ -4,8 +4,8 @@ fecha: 2027-01-16T10:00:00.000-05:00
 lugar: Almax Center, Samborondón
 precio: 35
 descuento: 10
-fechaInicio: 2026-12-04T00:01:00.000-05:00
-fechaFin: 2026-12-16T23:59:00.000-05:00
+fechaInicio: 2026-12-28T00:01:00.000-05:00
+fechaFin: 2027-01-04T23:59:00.000-05:00
 cupoMax: 8
 ocupados: 0
 descripcion: >-
