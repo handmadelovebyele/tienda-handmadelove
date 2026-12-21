@@ -15,6 +15,7 @@ html, body {
   font-family: 'Poppins', sans-serif;
   color: var(--text-main); background-color: var(--bg-color);
   line-height: 1.6;
+  overflow-x: hidden;
 }
 body { padding-top: 105px; }
 
@@ -106,8 +107,8 @@ header.navbar {
 .section-title h2 { font-size: 1.9rem; margin-bottom: 0.4rem; }
 .section-title p { color: var(--text-muted); font-size: 0.95rem; }
 .grid-productos, .talleres-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 320px)); gap: 1.8rem; justify-content: center; width: 100%; }
-.card, .taller-card { background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; cursor: pointer; transition: transform 0.3s; }
-.card { height: 440px; } .taller-card { height: 480px; }
+.card, .taller-card { position: relative; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 12px rgba(0,0,0,0.06); display: flex; flex-direction: column; cursor: pointer; transition: transform 0.3s; }
+.card { height: 440px; }
 .card:hover, .taller-card:hover { transform: translateY(-4px); }
 .card img, .taller-card img { width: 100%; height: 200px; object-fit: cover; background: #f7f2ed; }
 .card-body, .taller-card-body { padding: 1.1rem; display: flex; flex-direction: column; flex-grow: 1; }
@@ -118,6 +119,60 @@ header.navbar {
 .card-price, .taller-precio { font-weight: 700; font-size: 1.1rem; color: var(--brand-red); }
 .card-btn, .btn-reservar-taller { background-color: var(--brand-red); color: white; border: none; padding: 0.5rem 1.1rem; border-radius: 20px; font-size: 0.85rem; cursor: pointer; }
 .taller-cupos { background: #fdf2f2; color: var(--brand-red); font-size: 0.78rem; font-weight: 600; padding: 3px 10px; border-radius: 12px; align-self: flex-start; margin-bottom: 8px; }
+
+/* Etiquetas de Descuento y Precios Promocionales */
+.badge-descuento {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background-color: var(--brand-red);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 20px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+  z-index: 5;
+  letter-spacing: 0.5px;
+}
+.precio-tachado {
+  text-decoration: line-through;
+  color: #999;
+  font-size: 0.85rem;
+  font-weight: 400;
+  margin-right: 6px;
+}
+
+/* Alineación y Espaciado de Tarjetas de Talleres */
+.taller-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.taller-card-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 20px 22px 20px !important;
+  height: auto !important;
+  min-height: 0 !important;
+}
+.taller-desc {
+  margin-bottom: 12px !important;
+}
+.taller-cupos {
+  margin-top: auto !important;
+  margin-bottom: 12px !important;
+  align-self: flex-start;
+}
+.taller-footer {
+  margin-top: 0 !important;
+  padding-top: 12px !important;
+  padding-bottom: 4px !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 
 /* Carrito Modal */
 .carrito-modal { position: fixed; top: 0; right: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); display: flex; justify-content: flex-end; z-index: 2000; }
@@ -183,73 +238,15 @@ header.navbar {
 /* Responsivo */
 @media (max-width: 768px) {
   body { padding-top: 95px; }
-  header.navbar { padding: 0.7rem 1.2rem; }
+  header.navbar { padding: 0.7rem 1.2rem; flex-wrap: wrap; }
   .nav-links li:last-child { display: none; }
   .mobile-controls { display: flex; }
-  .nav-links { display: none; width: 100%; flex-direction: column; padding: 1rem 0; }
+  .nav-wrapper { width: 100%; }
+  .nav-links { display: none; width: 100%; flex-direction: column; padding: 1rem 0; gap: 12px; border-top: 1px solid #f0ebe4; margin-top: 8px; }
   .nav-links.open { display: flex; }
   .dropdown-content { position: static; box-shadow: none; background: #fdf8f8; }
   .hero { grid-template-columns: 1fr; }
   .product-modal-content { grid-template-columns: 1fr; }
   .footer-container { display: flex !important; flex-direction: column !important; }
   .btn-footer-social { max-width: 100% !important; }
-}
-/* Etiquetas de Descuento y Precios Promocionales */
-.card { position: relative; }
-.badge-descuento {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background-color: var(--brand-red);
-  color: #fff;
-  font-size: 0.74rem;
-  font-weight: 700;
-  padding: 4px 10px;
-  border-radius: 20px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-  z-index: 5;
-  letter-spacing: 0.5px;
-}
-.precio-tachado {
-  text-decoration: line-through;
-  color: #999;
-  font-size: 0.85rem;
-  font-weight: 400;
-  margin-right: 6px;
-}
-/* =========================================================
-   ALINEACIÓN Y ESPACIADO DE TARJETAS DE TALLERES
-   ========================================================= */
-.taller-card {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-}
-
-.taller-card-body {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  padding: 18px 20px 22px 20px !important;
-  height: auto !important;
-  min-height: 0 !important;
-}
-
-.taller-desc {
-  margin-bottom: 12px !important;
-}
-
-.taller-cupos {
-  margin-top: auto !important;
-  margin-bottom: 12px !important;
-  align-self: flex-start;
-}
-
-.taller-footer {
-  margin-top: 0 !important;
-  padding-top: 12px !important;
-  padding-bottom: 4px !important;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
 }
