@@ -197,7 +197,7 @@
       line-height: 1;
     }
 
-    /* Banner Superior Editable desde Decap CMS (contenido/banners -> bisuteria) */
+    /* Banner Superior Editable desde Decap CMS */
     .categoria-hero {
       background: linear-gradient(rgba(0,0,0,0.38), rgba(0,0,0,0.38)), url('img/uploads/pulseras-varias.jpg') center/cover no-repeat;
       color: white;
@@ -247,7 +247,7 @@
       border-color: var(--brand-red);
     }
 
-    /* Cuadrícula */
+    /* Cuadrícula y Etiquetas de Descuento */
     .catalogo-section {
       max-width: 1200px;
       margin: 0 auto 3rem auto;
@@ -262,6 +262,7 @@
       width: 100%;
     }
     .card {
+      position: relative;
       background: #fff;
       border-radius: 12px;
       overflow: hidden;
@@ -274,6 +275,26 @@
     }
     .card:hover {
       transform: translateY(-4px);
+    }
+    .badge-descuento {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      background: var(--brand-red);
+      color: #fff;
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 20px;
+      z-index: 2;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+    }
+    .precio-tachado {
+      text-decoration: line-through;
+      color: #999;
+      font-size: 0.85rem;
+      font-weight: 400;
+      margin-right: 6px;
     }
     .card img {
       width: 100%;
@@ -1067,6 +1088,9 @@
     </div>
   </footer>
 
+  <!-- Motor Central de Promociones -->
+  <script src="promociones.js"></script>
+
   <!-- Scripts -->
   <script>
     const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxujxo4lfmDVvnXSwPvpLB9My-q-Ht10WKhpsqj8xCSoQ-EsaZqlZULlAbpJOAYyIypfQ/exec";
@@ -1180,6 +1204,41 @@
       if (r.startsWith('http://') || r.startsWith('https://')) return r;
       r = r.replace(/^\.?\/?img\/uploads\//, '').replace(/^\.?\//, '');
       return 'img/uploads/' + r;
+    }
+
+    function evaluarDescuento(p) {
+      if (typeof calcularPrecioConDescuento === 'function') {
+        const res = calcularPrecioConDescuento(p);
+        if (res && res.tieneDescuento) return res;
+      }
+      const precioBase = parseFloat(p.precio) || 0;
+      const desc = parseInt(p.descuento) || 0;
+      if (desc > 0 && precioBase > 0) {
+        const ahora = new Date();
+        let vigente = true;
+        if (p.fechaInicio) {
+          const inicio = new Date(p.fechaInicio);
+          if (!isNaN(inicio.getTime()) && ahora < inicio) vigente = false;
+        }
+        if (p.fechaFin) {
+          const fin = new Date(p.fechaFin);
+          if (!isNaN(fin.getTime()) && ahora > fin) vigente = false;
+        }
+        if (vigente) {
+          return {
+            tieneDescuento: true,
+            porcentaje: desc,
+            precioOriginal: precioBase,
+            precioFinal: Math.round(precioBase * (1 - desc / 100) * 100) / 100
+          };
+        }
+      }
+      return {
+        tieneDescuento: false,
+        porcentaje: 0,
+        precioOriginal: precioBase,
+        precioFinal: precioBase
+      };
     }
 
     function agregarAlCarrito(nombre, precio, imagen) {
@@ -1410,10 +1469,17 @@
     function abrirModalProducto(index) {
       const p = todasLasJoyas[index];
       if (!p) return;
+      const infoPrecio = evaluarDescuento(p);
 
       document.getElementById('modal-categoria').textContent = p.subcategoria ? `Bisutería · ${p.subcategoria}` : (p.categoria || 'Bisutería');
       document.getElementById('modal-titulo').textContent = p.title || '';
-      document.getElementById('modal-precio').textContent = `$${(parseFloat(p.precio) || 0).toFixed(2)}`;
+
+      if (infoPrecio.tieneDescuento) {
+        document.getElementById('modal-precio').innerHTML = `<span class="precio-tachado">$${infoPrecio.precioOriginal.toFixed(2)}</span> $${infoPrecio.precioFinal.toFixed(2)} <span style="font-size:0.75rem; background:#fdf2f2; color:#c94a4a; padding:2px 8px; border-radius:10px;">-${infoPrecio.porcentaje}% OFF</span>`;
+      } else {
+        document.getElementById('modal-precio').textContent = `$${infoPrecio.precioFinal.toFixed(2)}`;
+      }
+
       document.getElementById('modal-descripcion').textContent = p.descripcion || 'Sin descripción adicional.';
 
       let galeria = [];
@@ -1452,7 +1518,7 @@
       const btnComprar = document.getElementById('modal-btn-comprar');
       btnComprar.onclick = (e) => {
         e.stopPropagation();
-        agregarAlCarrito(p.title, p.precio, portada);
+        agregarAlCarrito(p.title, infoPrecio.precioFinal, portada);
       };
 
       document.getElementById('modal-producto').classList.add('open');
@@ -1473,17 +1539,23 @@
         return;
       }
       grid.innerHTML = lista.map((p, index) => {
-        const precioNum = parseFloat(p.precio) || 0;
+        const infoPrecio = evaluarDescuento(p);
         const fotoCard = normalizarRutaImagen(p.imagen);
+        const badgeHTML = infoPrecio.tieneDescuento ? `<span class="badge-descuento">-${infoPrecio.porcentaje}% OFF</span>` : '';
+        const precioHTML = infoPrecio.tieneDescuento
+          ? `<span class="precio-tachado">$${infoPrecio.precioOriginal.toFixed(2)}</span>$${infoPrecio.precioFinal.toFixed(2)}`
+          : `$${infoPrecio.precioFinal.toFixed(2)}`;
+
         return `
           <div class="card" onclick="abrirModalProducto(${index})">
+            ${badgeHTML}
             <img src="${fotoCard}" alt="${p.title}" onerror="this.src='logo.jpg'">
             <div class="card-body">
               <h3 class="card-title" title="${p.title}">${p.title}</h3>
               <p class="card-desc">${p.descripcion || ''}</p>
               <div class="card-footer">
-                <span class="card-price">$${precioNum.toFixed(2)}</span>
-                <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${p.title}', ${precioNum}, '${fotoCard}')">+ Agregar</button>
+                <span class="card-price">${precioHTML}</span>
+                <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${p.title.replace(/'/g, "\\'")}', ${infoPrecio.precioFinal}, '${fotoCard}')">+ Agregar</button>
               </div>
             </div>
           </div>
@@ -1613,38 +1685,47 @@
       } catch (err) {}
     }
 
+    async function leerCarpetaProductos(ruta, cacheBuster) {
+      try {
+        const res = await fetch(`https://api.github.com/repos/handmadelovebyele/tienda-handmadelove/contents/${ruta}${cacheBuster}`);
+        if (!res.ok) return [];
+        const archivos = await res.json();
+        if (!Array.isArray(archivos)) return [];
+        const promesas = archivos
+          .filter(f => f.name.endsWith('.md'))
+          .map(f => fetch(f.download_url + cacheBuster).then(r => r.text()));
+        const contenidos = await Promise.all(promesas);
+        return contenidos.map(parsearMarkdownCompleto).filter(Boolean);
+      } catch (err) {
+        return [];
+      }
+    }
+
     async function cargarCatalogo() {
       const cacheBuster = '?t=' + new Date().getTime();
       cargarBanner(cacheBuster);
 
-      try {
-        const res = await fetch('https://api.github.com/repos/handmadelovebyele/tienda-handmadelove/contents/contenido/productos' + cacheBuster);
-        if (res.ok) {
-          const archivos = await res.json();
-          if (Array.isArray(archivos)) {
-            const promesas = archivos
-              .filter(f => f.name.endsWith('.md'))
-              .map(f => fetch(f.download_url + cacheBuster).then(r => r.text()));
-            const contenidos = await Promise.all(promesas);
-            
-            const productosCMS = contenidos.map(parsearMarkdownCompleto).filter(Boolean);
-            
-            todasLasJoyas = productosCMS.filter(p => {
-              const c = (p.categoria || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-              const t = (p.title || '').toLowerCase();
-              return c.includes('bisuteria') || c.includes('joyeria') || t.includes('pulsera') || t.includes('collar') || t.includes('arete');
-            });
-          }
-        }
-      } catch (err) {
-        todasLasJoyas = [];
-      }
+      const [nuevosBisuteria, productosAnteriores] = await Promise.all([
+        leerCarpetaProductos('contenido/productos/bisuteria', cacheBuster),
+        leerCarpetaProductos('contenido/productos', cacheBuster)
+      ]);
+
+      nuevosBisuteria.forEach(p => { p.categoria = 'Bisutería'; });
+
+      const anterioresBisuteria = productosAnteriores.filter(p => {
+        const c = (p.categoria || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const t = (p.title || '').toLowerCase();
+        return c.includes('bisuteria') || c.includes('joyeria') || t.includes('pulsera') || t.includes('collar') || t.includes('arete') || t.includes('strap');
+      });
+
+      todasLasJoyas = [...nuevosBisuteria, ...anterioresBisuteria];
 
       construirBotonesSubcategorias();
       render(todasLasJoyas);
       actualizarCarrito();
     }
 
+    window.addEventListener('promocionesListas', () => render(todasLasJoyas));
     cargarCatalogo();
   </script>
 </body>
