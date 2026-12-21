@@ -2,6 +2,35 @@
    BANNERS DINÁMICOS UNIFICADOS | HANDMADE LOVE BY E.L.E
    ========================================================= */
 
+function parsearFrontmatterBanner(texto) {
+  if (!texto) return null;
+  const match = texto.match(/^---([\s\S]*?)---/);
+  if (!match) return null;
+
+  const data = {};
+  let claveActual = null;
+
+  match[1].split('\n').forEach(line => {
+    const lineaTrim = line.trim();
+    if (!lineaTrim) return;
+
+    const matchClave = lineaTrim.match(/^([a-zA-Z0-9_-]+)\s*:\s*(.*)$/);
+    if (matchClave) {
+      claveActual = matchClave[1];
+      let val = matchClave[2].trim();
+      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
+        val = val.slice(1, -1);
+      }
+      data[claveActual] = (val === '>' || val === '|' || val === '>-' || val === '|-') ? '' : val;
+    } else if (claveActual) {
+      const continuacion = lineaTrim.replace(/^["']|["']$/g, '');
+      data[claveActual] = data[claveActual] ? (data[claveActual] + ' ' + continuacion) : continuacion;
+    }
+  });
+
+  return data;
+}
+
 async function cargarBannerDinamico() {
   const bannerEl = document.getElementById('banner-categoria');
   if (!bannerEl) return;
@@ -29,21 +58,8 @@ async function cargarBannerDinamico() {
     if (!archivoBanner) return;
 
     const texto = await fetch(archivoBanner.download_url + cacheBuster).then(r => r.text());
-    const match = texto.match(/^---([\s\S]*?)---/);
-    if (!match) return;
-
-    const data = {};
-    match[1].split('\n').forEach(line => {
-      const colon = line.indexOf(':');
-      if (colon > 0) {
-        const key = line.slice(0, colon).trim();
-        let val = line.slice(colon + 1).trim();
-        if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-          val = val.slice(1, -1);
-        }
-        data[key] = val;
-      }
-    });
+    const data = parsearFrontmatterBanner(texto);
+    if (!data) return;
 
     const tieneTexto = (data.titulo && data.titulo.trim() !== '') || (data.descripcion && data.descripcion.trim() !== '');
 
@@ -77,8 +93,11 @@ async function cargarBannerDinamico() {
         p.style.display = 'none';
       }
     }
-
   } catch (err) {}
 }
 
-document.addEventListener('DOMContentLoaded', cargarBannerDinamico);
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', cargarBannerDinamico);
+} else {
+  cargarBannerDinamico();
+}
