@@ -6,12 +6,11 @@ let productosCategoriaActual = [];
 let configCategoriaActual = { carpeta: '', nombre: 'Creación', filtro: '' };
 
 function evaluarDescuentoProducto(p) {
-  // Si promociones.js ya está cargado, usamos su motor completo (individual + campañas)
   if (typeof calcularPrecioConDescuento === 'function') {
-    return calcularPrecioConDescuento(p);
+    const res = calcularPrecioConDescuento(p);
+    if (res && res.tieneDescuento) return res;
   }
 
-  // Respaldo directo si promociones.js aún no cargó o no está en la página
   const precioBase = parseFloat(p.precio) || 0;
   const desc = parseInt(p.descuento) || 0;
 
@@ -57,7 +56,7 @@ function abrirModalProducto(index) {
   document.getElementById('modal-titulo').textContent = p.title || '';
 
   if (infoPrecio.tieneDescuento) {
-    document.getElementById('modal-precio').innerHTML = `<span class="precio-tachado" style="text-decoration:line-through; color:#999; font-size:0.95rem; margin-right:6px;">$${infoPrecio.precioOriginal.toFixed(2)}</span> $${infoPrecio.precioFinal.toFixed(2)} <span style="font-size:0.75rem; background:#fdf2f2; color:#c94a4a; padding:2px 8px; border-radius:10px; font-weight:600;">-${infoPrecio.porcentaje}% OFF</span>`;
+    document.getElementById('modal-precio').innerHTML = `<span style="text-decoration:line-through; color:#999; font-size:0.95rem; margin-right:6px;">$${infoPrecio.precioOriginal.toFixed(2)}</span> $${infoPrecio.precioFinal.toFixed(2)} <span style="font-size:0.75rem; background:#fdf2f2; color:#c94a4a; padding:2px 8px; border-radius:10px; font-weight:600;">-${infoPrecio.porcentaje}% OFF</span>`;
   } else {
     document.getElementById('modal-precio').textContent = `$${infoPrecio.precioFinal.toFixed(2)}`;
   }
@@ -120,10 +119,10 @@ function render(lista) {
     const infoPrecio = evaluarDescuentoProducto(p);
     const fotoCard = normalizarRutaImagen(p.imagen);
     const badgeHTML = infoPrecio.tieneDescuento
-      ? `<span class="badge-descuento" style="position:absolute; top:10px; left:10px; background:#c94a4a; color:#fff; font-size:0.75rem; font-weight:600; padding:3px 9px; border-radius:12px; z-index:2;">-${infoPrecio.porcentaje}% OFF</span>`
+      ? `<span style="position:absolute; top:12px; left:12px; background:#c94a4a; color:#fff; font-size:0.75rem; font-weight:600; padding:4px 10px; border-radius:20px; z-index:2; box-shadow:0 2px 6px rgba(0,0,0,0.15);">-${infoPrecio.porcentaje}% OFF</span>`
       : '';
     const precioHTML = infoPrecio.tieneDescuento
-      ? `<span class="precio-tachado" style="text-decoration:line-through; color:#999; font-size:0.82rem; margin-right:5px;">$${infoPrecio.precioOriginal.toFixed(2)}</span>$${infoPrecio.precioFinal.toFixed(2)}`
+      ? `<span style="text-decoration:line-through; color:#999; font-size:0.85rem; font-weight:400; margin-right:6px;">$${infoPrecio.precioOriginal.toFixed(2)}</span>$${infoPrecio.precioFinal.toFixed(2)}`
       : `$${infoPrecio.precioFinal.toFixed(2)}`;
 
     return `
@@ -262,3 +261,6 @@ async function iniciarCatalogoCategoria(carpeta, nombreCategoria, palabraFiltro)
 }
 
 window.addEventListener('promocionesListas', () => render(productosCategoriaActual));
+setTimeout(() => {
+  if (productosCategoriaActual.length > 0) render(productosCategoriaActual);
+}, 1500);
