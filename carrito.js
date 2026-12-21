@@ -26,10 +26,10 @@ function detectarCategoriaItem(nombre, esTaller) {
 
   const n = (nombre || '').toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (n.includes('vela')) return 'Velas';
-  if (n.includes('pulsera') || n.includes('collar') || n.includes('arete')) return 'Bisutería';
+  if (n.includes('pulsera') || n.includes('collar') || n.includes('arete') || n.includes('strap')) return 'Bisutería';
   if (n.includes('bordad') || n.includes('bastidor')) return 'Bordado';
   if (n.includes('pintur') || n.includes('concreto') || n.includes('joyero')) return 'Pintura';
-  if (n.includes('bolso') || n.includes('granny') || n.includes('crochet')) return 'Crochet';
+  if (n.includes('bolso') || n.includes('granny') || n.includes('crochet') || n.includes('camino de mesa')) return 'Crochet';
   return 'Todas';
 }
 
@@ -208,17 +208,21 @@ function actualizarCarrito() {
 
   const lista = document.getElementById('lista-carrito');
   const contador = document.getElementById('cart-num');
+  const contadorMovil = document.querySelector('.cart-num-mobile');
   const subtotalEl = document.getElementById('cart-subtotal');
+  const ivaEl = document.getElementById('cart-iva');
   const totalEl = document.getElementById('total-precio');
   const resumenEl = document.querySelector('.carrito-resumen');
 
   let totalItems = 0;
   carrito.forEach(item => totalItems += item.cantidad);
   if (contador) contador.textContent = totalItems;
+  if (contadorMovil) contadorMovil.textContent = totalItems;
 
   if (carrito.length === 0) {
     if (lista) lista.innerHTML = '<p style="color: var(--text-muted); text-align: center; margin: 1.5rem 0;">El carrito está vacío</p>';
     if (subtotalEl) subtotalEl.textContent = '$0.00';
+    if (ivaEl) ivaEl.textContent = '$0.00';
     if (totalEl) totalEl.textContent = '$0.00';
     const filaDesc = document.getElementById('fila-descuento-cupon');
     if (filaDesc) filaDesc.remove();
@@ -252,6 +256,7 @@ function actualizarCarrito() {
 
   const totales = calcularTotalesCarrito();
   if (subtotalEl) subtotalEl.textContent = `$${totales.subtotal.toFixed(2)}`;
+  if (ivaEl) ivaEl.textContent = '$0.00';
   if (totalEl) totalEl.textContent = `$${totales.totalFinal.toFixed(2)}`;
 
   if (resumenEl) {
