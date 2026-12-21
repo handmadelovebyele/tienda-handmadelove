@@ -71,7 +71,7 @@
   </section>
 
   <!-- Modal Detalle Compartido -->
-  <div id="modal-producto" class="product-modal">
+  <div id="modal-producto" class="product-modal" onclick="if(event.target.id === 'modal-producto') cerrarModalProducto()">
     <div class="product-modal-content">
       <span class="close-product-modal" onclick="cerrarModalProducto()">×</span>
       <div class="modal-gallery">
@@ -334,6 +334,7 @@
         const infoPrecio = typeof calcularPrecioConDescuento === 'function' ? calcularPrecioConDescuento(p) : { tieneDescuento: false, precioFinal: parseFloat(p.precio) || 0 };
         const fotoCard = normalizarRutaImagen(p.imagen);
         const urlCat = obtenerUrlCategoria(p.categoria);
+        const tituloSeguro = (p.title || '').replace(/'/g, "\\'");
 
         const badgeHTML = infoPrecio.tieneDescuento ? `<span class="badge-descuento">-${infoPrecio.porcentaje}% OFF</span>` : '';
         const precioHTML = infoPrecio.tieneDescuento 
@@ -350,7 +351,7 @@
               <p class="card-desc">${p.descripcion || ''}</p>
               <div class="card-footer">
                 <span class="card-price">${precioHTML}</span>
-                <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${p.title}', ${infoPrecio.precioFinal}, '${fotoCard}', false)">+ Agregar</button>
+                <button class="card-btn" type="button" onclick="event.stopPropagation(); agregarAlCarrito('${tituloSeguro}', ${infoPrecio.precioFinal}, '${fotoCard}', false)">+ Agregar</button>
               </div>
               <a href="${urlCat}" onclick="event.stopPropagation();" style="display:block; text-align:center; margin-top:10px; font-size:0.8rem; color:var(--brand-red); font-weight:600; text-decoration:none;">Ver más en ${p.categoria} →</a>
             </div>
@@ -371,6 +372,7 @@
         const disponibles = Math.max(0, max - ocup);
         const textoCupos = disponibles > 0 ? `Cupos disponibles: ${disponibles}` : '¡Cupos Agotados!';
         const fechaFormateada = formatearFechaLegible(t.fecha);
+        const tituloTallerSeguro = (t.title || '').replace(/'/g, "\\'");
 
         const badgeHTML = infoPrecio.tieneDescuento ? `<span class="badge-descuento">-${infoPrecio.porcentaje}% PRONTO PAGO</span>` : '';
         const precioTallerHTML = infoPrecio.precioFinal <= 0 
@@ -392,7 +394,7 @@
               <span class="taller-cupos">${textoCupos}</span>
               <div class="taller-footer">
                 ${precioTallerHTML}
-                <button type="button" class="btn-reservar-taller" onclick="event.stopPropagation(); agregarAlCarrito('Taller: ${t.title}', ${infoPrecio.precioFinal}, '${fotoTaller}', true)">
+                <button type="button" class="btn-reservar-taller" onclick="event.stopPropagation(); agregarAlCarrito('Taller: ${tituloTallerSeguro}', ${infoPrecio.precioFinal}, '${fotoTaller}', true)">
                   ${disponibles > 0 ? 'Reservar Cupo' : 'Lista de Espera'}
                 </button>
               </div>
@@ -475,7 +477,7 @@
         const tit = (p.title || '').toLowerCase();
         let grupo = null;
         if (cat.includes('vela') || tit.includes('vela')) grupo = 'Velas';
-        else if (cat.includes('bisuteria') || cat.includes('joya') || cat.includes('pulsera') || tit.includes('pulsera')) grupo = 'Bisutería';
+        else if (cat.includes('bisuteria') || cat.includes('joya') || cat.includes('pulsera') || tit.includes('pulsera') || tit.includes('collar') || tit.includes('arete') || tit.includes('strap')) grupo = 'Bisutería';
         else if (cat.includes('crochet') || cat.includes('tejido') || cat.includes('bolso') || tit.includes('bolso')) grupo = 'Crochet';
         else if (cat.includes('bordad') || tit.includes('bordad')) grupo = 'Bordado';
         else if (cat.includes('pintur') || tit.includes('pintur')) grupo = 'Pintura';
